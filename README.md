@@ -83,5 +83,3 @@ FER-2013 ([Kaggle](https://www.kaggle.com/datasets/msambare/fer2013)): 35 887 и
 - Goodfellow I. J. et al. Challenges in Representation Learning: A Report on Three Machine Learning Contests. arXiv:1307.0414
 - Khaireddin Y., Chen Z. Facial Emotion Recognition: State of the Art Performance on FER2013. arXiv:2105.03588
 - Mollahosseini A. et al. AffectNet. arXiv:1708.03985
-- DeepFace: https://github.com/serengil/deepface
-- FER: https://github.com/justinshenk/fer
