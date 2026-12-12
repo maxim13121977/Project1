@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Распознавание эмоций</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Распознавание эмоций по лицу</h1>
+        <p class="sub">Анализ выражения лица покупателя: 7 классов, FER-2013, CNN</p>
+      </div>
+      <span id="model-status" class="chip chip-wait" role="status">Проверка модели…</span>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="card input-card" aria-labelledby="input-title">
+      <h2 id="input-title">Источник изображения</h2>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-upload" class="tab is-active" role="tab" aria-selected="true" aria-controls="panel-upload" type="button">Загрузить фото</button>
+        <button id="tab-camera" class="tab" role="tab" aria-selected="false" aria-controls="panel-camera" type="button">Камера</button>
+      </div>
+
+      <div id="panel-upload" class="panel" role="tabpanel" aria-labelledby="tab-upload">
+        <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+          <span class="drop-title">Перетащите фото сюда или нажмите, чтобы выбрать</span>
+          <span class="drop-hint">JPEG, PNG, BMP, WEBP · до <span id="limit-mb">10</span> МБ</span>
+        </label>
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/bmp,image/webp" hidden>
+      </div>
+
+      <div id="panel-camera" class="panel" role="tabpanel" aria-labelledby="tab-camera" hidden>
+        <div class="video-box">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="video-placeholder" class="video-placeholder">Камера выключена</div>
+        </div>
+        <div class="row">
+          <button id="camera-start" class="btn" type="button">Включить камеру</button>
+          <button id="camera-shot" class="btn btn-primary" type="button" disabled>Сделать снимок и распознать</button>
+          <button id="camera-stop" class="btn btn-ghost" type="button" disabled>Выключить</button>
+        </div>
+      </div>
+
+      <fieldset class="settings">
+        <legend>Настройки</legend>
+        <div class="field">
+          <span class="field-label">Режим</span>
+          <label class="radio"><input type="radio" name="mode" value="faces" checked> Найти лица на фото</label>
+          <label class="radio"><input type="radio" name="mode" value="whole"> Изображение — одно лицо</label>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sensitivity">Чувствительность поиска лиц</label>
+          <select id="sensitivity">
+            <option value="strict">Строгая (меньше ложных лиц)</option>
+            <option value="normal" selected>Обычная</option>
+            <option value="loose">Мягкая (находит больше лиц)</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <p class="privacy">Изображение обрабатывается на этом компьютере и нигде не сохраняется. Личность не определяется.</p>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div id="banner" class="banner" role="alert" hidden>
+        <strong id="banner-title"></strong>
+        <span id="banner-text"></span>
+        <span id="banner-hint" class="banner-hint"></span>
+      </div>
+
+      <div id="empty" class="card empty">
+        <h2>Результат появится здесь</h2>
+        <p>Загрузите фото или сделайте снимок с камеры. Приложение найдёт лица, определит эмоцию каждого и покажет вероятности по всем 7 классам.</p>
+      </div>
+
+      <div id="loading" class="card loading" hidden>
+        <span class="spinner" aria-hidden="true"></span> Обработка изображения…
+      </div>
+
+      <div id="result" hidden>
+        <div class="card">
+          <h2>Найденные лица</h2>
+          <div class="canvas-box"><canvas id="canvas"></canvas></div>
+          <ul id="warnings" class="warnings"></ul>
+          <p id="timing" class="timing"></p>
+        </div>
+
+        <div class="card">
+          <h2>Сводка</h2>
+          <div id="summary"></div>
+        </div>
+
+        <div class="card">
+          <h2>Эмоции по лицам</h2>
+          <div id="faces" class="faces"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">Версия {{ version }} · данные остаются на вашем компьютере</footer>
+
+  <script id="app-config" type="application/json">{{ {"emotions": emotions, "groups": groups} | tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
