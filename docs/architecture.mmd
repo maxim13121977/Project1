@@ -1,0 +1,25 @@
+flowchart TB
+    U["Пользователь<br/>браузер"]
+    subgraph FE["Интерфейс (static/ + templates/)"]
+        UI["Загрузка фото / камера<br/>настройки режима"]
+        VIEW["Результат: рамки на canvas,<br/>вероятности, сводка, ошибки"]
+    end
+    subgraph BE["Сервер Flask (app/server.py)"]
+        API["POST /api/analyze<br/>GET /api/health"]
+        ERR["Обработчики ошибок<br/>JSON: code, message, hint"]
+    end
+    subgraph CORE["Ядро (app/service.py)"]
+        IO["image_io<br/>проверка и декодирование"]
+        DET["face_detection<br/>Haar-каскад OpenCV"]
+        PRE["preprocess_face<br/>кроп, 48x48, /255"]
+        CLF["emotion_model<br/>Keras CNN selected_model.keras"]
+        AGG["Сводка: классы,<br/>группы, доли"]
+    end
+    U --> UI
+    UI -- "байты изображения" --> API
+    API --> IO --> DET --> PRE --> CLF --> AGG
+    AGG -- "JSON результата" --> VIEW
+    IO -. "ошибка" .-> ERR
+    CLF -. "ошибка" .-> ERR
+    ERR -. "JSON ошибки" .-> VIEW
+    VIEW --> U
